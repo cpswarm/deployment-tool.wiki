@@ -16,7 +16,7 @@ Target is a device that hosts a running instance of the Deployment Agent. Each T
 ## Task Description
 Task Description is a set of instructions and configurations which describe an intended deployment process. This process includes typical deployment steps such as assembly, transfer, installation, testing, and activation. In addition, the Task Description provides information about target devices and logging requirements.
  
-The Task Description is submitted to the Deployment Manager via the RESTFul API of the service. The API supports both YAML and JSON representations during task submission. Currently, all API responses are in JSON but the support for YAML responses is foreseen with HTTP content type negotiations (i.e. using Accept header).
+The Task Description is submitted to the Deployment Manager via the RESTful API of the service. The API supports both YAML and JSON representations during task submission. Currently, all API responses are in JSON but the support for YAML responses is foreseen with HTTP content type negotiations (i.e. using Accept header).
  
 In the example below, a package is assembled locally in a directory named `package` and transferred to devices with tags `turtlebot` and `dev`. Once the transfer is complete, the package is installed and `test-script.sh` validation test is executed. The package is activated as soon as the test succeeds, as long as the task is active and the Deployment Agent is running. Throughout the whole process, log messages up to `DEBUG` verbosity are collected every `3s`. The status of the deployment and log messages can be retrieved using the API. 
  
