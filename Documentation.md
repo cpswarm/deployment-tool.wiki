@@ -1,5 +1,3 @@
-# Documentation
-
 ## Contents
 1. [Components](#components)
 2. [Target](#target)
