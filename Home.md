@@ -26,20 +26,21 @@ version: 0.4
 # Deployment stages
 stages:
   # list of files and directories copied to targets
-  transfer: 
-    - package
+  transfer:
+  - package/count_to_three.go
   # commands run on target devices
-  install: 
-    - chmod +x package/monitor
+  install:
+  - go build count_to_three.go
   # package execution on target devices
   run:
-    - ./package/monitor
+  - ./count_to_three
 
 # Which target devices should receive the package
 target:
   tags:
-    - groupA
-    - turtlebot
+  - groupA
+  - turtlebot
+  - dev
 
 # Whether the device should send all standard output (true) or just status info
 debug: true
