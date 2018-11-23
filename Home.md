@@ -18,7 +18,7 @@ Task Description is a set of instructions and configurations which describe an i
  
 The Task Description is submitted to the Deployment Manager via the RESTFul API of the service. The API supports both YAML and JSON representations during task submission. Currently, all API responses are in JSON but the support for YAML responses is foreseen with HTTP content type negotiations (i.e. using Accept header).
  
-In the example below, a package is assembled locally in a directory named `package` and transferred to devices with tags `groupA` and `turtlebot`. Once the transfer is complete, the package is installed and `test-script.sh` validation test is executed. The package is activated as soon as the test succeeds, as long as the task is active and the Deployment Agent is running. Throughout the whole process, log messages up to `DEBUG` verbosity are collected every `3s`. The status of the deployment and log messages can be retrieved using the API. 
+In the example below, a package is assembled locally in a directory named `package` and transferred to devices with tags `turtlebot` and `dev`. Once the transfer is complete, the package is installed and `test-script.sh` validation test is executed. The package is activated as soon as the test succeeds, as long as the task is active and the Deployment Agent is running. Throughout the whole process, log messages up to `DEBUG` verbosity are collected every `3s`. The status of the deployment and log messages can be retrieved using the API. 
  
 ```yaml
 version: 0.4
@@ -38,7 +38,6 @@ stages:
 # Which target devices should receive the package
 target:
   tags:
-  - groupA
   - turtlebot
   - dev
 
@@ -63,7 +62,6 @@ In response, the API will provide the submitted description along with the size 
    },
    "Target":{
       "Tags":[
-         "groupA",
          "turtlebot",
          "dev"
       ]
