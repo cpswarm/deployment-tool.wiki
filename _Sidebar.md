@@ -1,1 +1,1 @@
-[Documentation v0.3](https://github.com/cpswarm/deployment-tool/wiki/Documentation/acc3daa696868eb9a9a61eeb97a0e40ea775d1b8)
+[Documentation v0.3](https://github.com/cpswarm/deployment-tool/wiki/Home/ae4794e460ded0ccc4d71879817c482aa633b7fa)
