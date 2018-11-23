@@ -8,7 +8,7 @@
 ## Components
 The Deployment Tool consists of two components: 
 * **Deployment Manager**: a centralized web service exposing APIs for various deployment-related operations.
-* **Deployment Agent**: a web service running on individual devices, performing deployment-related commands receivced from the Deployment Manager.
+* **Deployment Agent**: a web service running on individual devices, performing deployment-related commands received from the Deployment Manager.
 
 ## Target
 Target is a device that hosts a running instance of the Deployment Agent. Each Target has a unique ID and a set of tags (e.g. device type, group) which identify the device. The ID is set as part of Deployment Agent configuration. The tags can be configured similarly to the ID or remotely via the Deployment Manager API.
@@ -21,25 +21,18 @@ The Task Description is submitted to the Deployment Manager via the RESTFul API 
 In the example below, a package is assembled locally in a directory named `package` and transferred to devices with tags `groupA` and `turtlebot`. Once the transfer is complete, the package is installed and `test-script.sh` validation test is executed. The package is activated as soon as the test succeeds, as long as the task is active and the Deployment Agent is running. Throughout the whole process, log messages up to `DEBUG` verbosity are collected every `3s`. The status of the deployment and log messages can be retrieved using the API. 
  
 ```yaml
-version: 0.3
+version: 0.4
 
 # Deployment stages
 stages:
-  # commands run locally by the manager (e.g. packaging, cross-compilation)
-  assemble: 
-    - make
-    - make clean
   # list of files and directories copied to targets
   transfer: 
     - package
   # commands run on target devices
   install: 
     - chmod +x package/monitor
-  # validation tests
-  test: 
-    - sh test-script.sh
   # package execution on target devices
-  activate:
+  run:
     - ./package/monitor
 
 # Which target devices should receive the package
@@ -48,101 +41,150 @@ target:
     - groupA
     - turtlebot
 
-# How target devices report logs
-log:
-  interval: 3s
-  verbosity: DEBUG
-  # The following verbosity levels are supported:
-  # ERROR: stderr of stages
-  # INFO: ERROR and stdout stages
-  # DEBUG: INFO and agent internal logs
+# Whether the device should send all standard output (true) or just status info
+debug: true
 ```
 
-In response, the API will provide the submitted description along with the size of compressed package and list of
- matching targets:
+In response, the API will provide the submitted description along with the size of compressed package and list of matching targets:
 
 ```json
-  {
-    "Stages": {
-      "Assemble": [
-        "make",
-        "make clean"
+{
+   "Stages":{
+      "Transfer":[
+         "package/count_to_three.go"
       ],
-      "Transfer": [
-        "package"
+      "Install":[
+         "go build count_to_three.go"
       ],
-      "Install": [
-        "chmod +x package/monitor"
-      ],
-      "Test": [
-        "sh test-script.sh"
-      ],
-      "Activate": [
-        "./package/monitor"
+      "Run":[
+         "./count_to_three"
       ]
-    },
-    "Target": {
-      "Tags": [
-        "groupA",
-        "turtlebot"
+   },
+   "Target":{
+      "Tags":[
+         "groupA",
+         "turtlebot",
+         "dev"
       ]
-    },
-    "Log": {
-      "Interval": "3s",
-      "Verbosity": "DEBUG"
-    },
-    "DeploymentInfo": {
-      "TaskID": "784f439c4034-8347-11e8-85b6-a0da33d3",
-      "TransferSize": 6548204,
-      "MatchingTargets": [
-        "975ab24c-f2dc-4c9e-952c-d546b246d179"
+   },
+   "Debug":true,
+   "DeploymentInfo":{
+      "TaskID":"296dfa10-c4c7-4323-8acb-8aeec91d11b2",
+      "Created":"2018-11-23T16:01:28+01:00",
+      "TransferSize":248,
+      "MatchingTargets":[
+         "my-laptop"
       ]
-    }
-  }
+   }
+}
 ```
 
 ## Task
-Task is an instantiation of the Task Description consisting all necessary information for performing the deployment on 
- a target. This usually includes the compressed package data, installation and test steps, and activation triggers.
+Task is an instantiation of the Task Description consisting all necessary information for performing the deployment on a target. This usually includes the compressed package data, installation and test steps, and activation triggers.
  
 ## Target Registry
-The Deployment Manager maintains the list of Targets. The list is populated either by registering Targets manually or 
- via a discovery mechanism. The Deployment Manager provides a RESTFul API for managing the Targets.
+The Deployment Manager maintains the list of Targets. The list is populated either by registering Targets manually or via a discovery mechanism. The Deployment Manager provides a RESTful API for managing the Targets.
  
-Below is the Target Registry index after deployment of the above task. The example registry consists of one target with 
- three tags. Since the `groupA` tag from the Task Description matches this target, the target has received the tasks and 
- provided the status, output logs, time taken to perform the tasks, as well its task history. 
+Below is the Target Registry index after deployment of the above task. The example registry consists of one target with three tags. Since the `dev` tag from the Task Description matches this target, the target has received the tasks and provided the status and output logs. 
 
 ```json
-[
-  {
-    "ID": "975ab24c-f2dc-4c9e-952c-d546b246d179",
+{
+  "my-laptop": {
     "Tags": [
-      "mypc",
-      "macbook",
-      "groupA"
+      "dev",
+      "macOS",
+      "test"
     ],
     "Tasks": {
-      "LatestBatchResponse": {
-        "ResponseType": "SUCCESS",
-        "Responses": [
-          {
-            "Command": "chmod +x package/monitor",
-            "Stdout": "exit status 0",
-            "Stderr": "",
-            "LineNum": 1,
-            "TimeElapsed": 0.008383173
+      "296dfa10-c4c7-4323-8acb-8aeec91d11b2": {
+        "Stages": {
+          "Transfer": {
+            "Logs": {
+              "SYS": [
+                {
+                  "Output": "STAGE-START",
+                  "Time": 1542985288738191000
+                },
+                {
+                  "Output": "subscribed to task",
+                  "Time": 1542985288738305000
+                },
+                {
+                  "Output": "received task",
+                  "Time": 1542985289741614000
+                },
+                {
+                  "Output": "STAGE-END",
+                  "Time": 1542985289742855000
+                }
+              ]
+            }
+          },
+          "Install": {
+            "Logs": {
+              "SYS": [
+                {
+                  "Output": "STAGE-START",
+                  "Time": 1542985289742879000
+                },
+                {
+                  "Output": "STAGE-END",
+                  "Time": 1542985290130026000
+                }
+              ],
+              "go build count_to_three.go": [
+                {
+                  "Output": "EXEC-START",
+                  "Time": 1542985289742956000
+                },
+                {
+                  "Output": "EXEC-END",
+                  "Time": 1542985290129948000
+                }
+              ]
+            }
+          },
+          "Run": {
+            "Logs": {
+              "./count_to_three": [
+                {
+                  "Output": "EXEC-START",
+                  "Time": 1542985290131384000
+                },
+                {
+                  "Output": "hello 1",
+                  "Time": 1542985290141771000
+                },
+                {
+                  "Output": "hello 2",
+                  "Time": 1542985291145057000
+                },
+                {
+                  "Output": "hello 3",
+                  "Time": 1542985292146073000
+                },
+                {
+                  "Output": "EXEC-END",
+                  "Time": 1542985293148978000
+                }
+              ],
+              "SYS": [
+                {
+                  "Output": "STAGE-START",
+                  "Time": 1542985290131331000
+                },
+                {
+                  "Output": "STAGE-END",
+                  "Time": 1542985293149056000
+                }
+              ]
+            }
           }
-        ],
-        "TimeElapsed": 0.016520635,
-        "TaskID": "784f439c4034-8347-11e8-85b6-a0da33d3",
-        "TargetID": "975ab24c-f2dc-4c9e-952c-d546b246d179"
-      },
-      "History": [
-        "784f439c4034-8347-11e8-85b6-0668a1c0",
-        "784f439c4034-8347-11e8-85b6-a0da33d3"
-      ]
-    }
+        },
+        "Updated": 1542985294206929000
+      }
+    },
+    "LastLogRequest": 0
   }
-]
+}
 ```
