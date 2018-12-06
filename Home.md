@@ -1,28 +1,32 @@
 ## Contents
 1. [Components](#components)
-2. [Target](#target)
-3. [Task Description](#task-description)
-4. [Task](#task)
-5. [Target Registry](#target-registry)
+2. [Terminology](#terminology)
+3. [API](#api)
+4. [Example](#example)
 
 ## Components
 The Deployment Tool consists of two components: 
 * **Deployment Manager**: a centralized web service exposing APIs for various deployment-related operations.
 * **Deployment Agent**: a web service running on individual devices, performing deployment-related commands received from the Deployment Manager.
 
-## Target
+## Terminology
+### Target
 Target is a device that hosts a running instance of the Deployment Agent. Each Target has a unique ID and a set of tags (e.g. device type, group) which identify the device. The ID is set as part of Deployment Agent configuration. The tags can be configured similarly to the ID or remotely via the Deployment Manager API.
 
-## Task Description
-Task Description is a set of instructions and configurations which describe an intended deployment process. This process includes typical deployment steps such as assembly, transfer, installation, testing, and activation. In addition, the Task Description provides information about target devices and logging requirements.
+### Order
+Order is a set of instructions and configurations for an intended deployment process. This process includes typical deployment steps such as assembly, transfer, installation, testing, and activation. In addition, the Order provides information about target devices and logging requirements.
+
+## API
+The API is documented using the OpenAPI specification and is available on [Swagger Hub](https://app.swaggerhub.com/apis-docs/farshidtz8/deployment-tool ).
+
+## Example
+In this example. We submit a deployment order and validate the results using runtime logs.
+
+The Order is submitted to the Deployment Manager via the RESTful API of the service. The API supports both YAML and JSON representations during the submission. Currently, all API responses are in JSON but the support for YAML responses is foreseen with HTTP content type negotiations (i.e. using Accept header).
  
-The Task Description is submitted to the Deployment Manager via the RESTful API of the service. The API supports both YAML and JSON representations during task submission. Currently, all API responses are in JSON but the support for YAML responses is foreseen with HTTP content type negotiations (i.e. using Accept header).
- 
-In the example below, a package is assembled locally in a directory named `package` and transferred to devices with tags `turtlebot` and `dev`. Once the transfer is complete, the package is installed and `test-script.sh` validation test is executed. The package is activated as soon as the test succeeds, as long as the task is active and the Deployment Agent is running. Throughout the whole process, log messages up to `DEBUG` verbosity are collected every `3s`. The status of the deployment and log messages can be retrieved using the API. 
+In the example below, a package is assembled locally in a directory named `package` and transferred to devices with tags `turtlebot` and `dev`. Once the transfer is complete, the package is installed. After the successful install, the applications are executed as subprocesses. The Deployment Agent collects up to 256 lines of logs and sends state information to the Manager. In this example, since the debug flag is set to true, both process logs and state information are sent to the Manager. If the debug flag was unset, the logs would only be sent on requests using the API. 
  
 ```yaml
-version: 0.4
-
 # Deployment stages
 stages:
   # list of files and directories copied to targets
@@ -45,145 +49,105 @@ target:
 debug: true
 ```
 
-In response, the API will provide the submitted description along with the size of compressed package and list of matching targets:
+In response, the API provides the submitted order along with a system generated ID (in this case `ddaae585-f841-4d8c-9e82-0cfe9cac664e`) and information about matching targets.
 
-```json
-{
-   "Stages":{
-      "Transfer":[
-         "package/count_to_three.go"
-      ],
-      "Install":[
-         "go build count_to_three.go"
-      ],
-      "Run":[
-         "./count_to_three"
-      ]
-   },
-   "Target":{
-      "Tags":[
-         "turtlebot",
-         "dev"
-      ]
-   },
-   "Debug":true,
-   "DeploymentInfo":{
-      "TaskID":"296dfa10-c4c7-4323-8acb-8aeec91d11b2",
-      "Created":"2018-11-23T16:01:28+01:00",
-      "TransferSize":248,
-      "MatchingTargets":[
-         "my-laptop"
-      ]
-   }
-}
-```
-
-## Task
-Task is an instantiation of the Task Description consisting all necessary information for performing the deployment on a target. This usually includes the compressed package data, installation and test steps, and activation triggers.
+Following an Order submission, the Deployment Manager creates a package consisting all necessary information for performing the deployment on a target. This usually includes the compressed package data, installation steps, and execution commands.
  
 ## Target Registry
-The Deployment Manager maintains the list of Targets. The list is populated either by registering Targets manually or via a discovery mechanism. The Deployment Manager provides a RESTful API for managing the Targets.
+The Deployment Manager maintains the list of Targets. The list is populated when Deployment Agents advertise their presence. The Deployment Manager provides a RESTful API for managing the Targets.
  
-Below is the Target Registry index after deployment of the above task. The example registry consists of one target with three tags. Since the `dev` tag from the Task Description matches this target, the target has received the tasks and provided the status and output logs. 
+Below is the Target Registry index after deployment of the above task. The example registry consists of one target with three tags. Since the `dev` tag from the Order matches this target, the target has received the order and provided the status and output logs. 
 
 ```json
 {
   "my-laptop": {
-    "Tags": [
+    "tags": [
       "dev",
       "macOS",
       "test"
     ],
-    "Tasks": {
-      "296dfa10-c4c7-4323-8acb-8aeec91d11b2": {
-        "Stages": {
-          "Transfer": {
-            "Logs": {
-              "SYS": [
-                {
-                  "Output": "STAGE-START",
-                  "Time": 1542985288738191000
-                },
-                {
-                  "Output": "subscribed to task",
-                  "Time": 1542985288738305000
-                },
-                {
-                  "Output": "received task",
-                  "Time": 1542985289741614000
-                },
-                {
-                  "Output": "STAGE-END",
-                  "Time": 1542985289742855000
-                }
-              ]
+    "logs": {
+      "ddaae585-f841-4d8c-9e82-0cfe9cac664e": {
+        "transfer": {
+          "SYS": [
+            {
+              "output": "STAGE-START",
+              "time": 1544106477311587000
+            },
+            {
+              "output": "subscribed to task",
+              "time": 1544106477311675000
+            },
+            {
+              "output": "received task",
+              "time": 1544106478314774000
+            },
+            {
+              "output": "STAGE-END",
+              "time": 1544106478318157000
             }
-          },
-          "Install": {
-            "Logs": {
-              "SYS": [
-                {
-                  "Output": "STAGE-START",
-                  "Time": 1542985289742879000
-                },
-                {
-                  "Output": "STAGE-END",
-                  "Time": 1542985290130026000
-                }
-              ],
-              "go build count_to_three.go": [
-                {
-                  "Output": "EXEC-START",
-                  "Time": 1542985289742956000
-                },
-                {
-                  "Output": "EXEC-END",
-                  "Time": 1542985290129948000
-                }
-              ]
-            }
-          },
-          "Run": {
-            "Logs": {
-              "./count_to_three": [
-                {
-                  "Output": "EXEC-START",
-                  "Time": 1542985290131384000
-                },
-                {
-                  "Output": "hello 1",
-                  "Time": 1542985290141771000
-                },
-                {
-                  "Output": "hello 2",
-                  "Time": 1542985291145057000
-                },
-                {
-                  "Output": "hello 3",
-                  "Time": 1542985292146073000
-                },
-                {
-                  "Output": "EXEC-END",
-                  "Time": 1542985293148978000
-                }
-              ],
-              "SYS": [
-                {
-                  "Output": "STAGE-START",
-                  "Time": 1542985290131331000
-                },
-                {
-                  "Output": "STAGE-END",
-                  "Time": 1542985293149056000
-                }
-              ]
-            }
-          }
+          ]
         },
-        "Updated": 1542985294206929000
+        "install": {
+          "SYS": [
+            {
+              "output": "STAGE-START",
+              "time": 1544106478318182000
+            },
+            {
+              "output": "STAGE-END",
+              "time": 1544106479781004000
+            }
+          ],
+          "go build count_to_three.go": [
+            {
+              "output": "EXEC-START",
+              "time": 1544106478318376000
+            },
+            {
+              "output": "EXEC-END",
+              "time": 1544106479780976000
+            }
+          ]
+        },
+        "run": {
+          "./count_to_three": [
+            {
+              "output": "EXEC-START",
+              "time": 1544106479783301000
+            },
+            {
+              "output": "hello 1",
+              "time": 1544106479794130000
+            },
+            {
+              "output": "hello 2",
+              "time": 1544106480795342000
+            },
+            {
+              "output": "hello 3",
+              "time": 1544106481796647000
+            },
+            {
+              "output": "EXEC-END",
+              "time": 1544106482797779000
+            }
+          ],
+          "SYS": [
+            {
+              "output": "STAGE-START",
+              "time": 1544106479783228000
+            },
+            {
+              "output": "STAGE-END",
+              "time": 1544106482797874000
+            }
+          ]
+        },
+        "updated": 1544106485902352000
       }
     },
-    "LastLogRequest": 0
+    "lastLogRequest": 1544096015201259000
   }
 }
 ```
