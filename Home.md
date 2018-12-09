@@ -1,3 +1,5 @@
+![CPSwarm Deployment Tool - Conceptual Diagram](https://raw.githubusercontent.com/wiki/cpswarm/deployment-tool/figures/deployment-tool-concept.svg)
+
 ## Contents
 1. [Components](#components)
 2. [Terminology](#terminology)
