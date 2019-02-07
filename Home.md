@@ -47,7 +47,7 @@ deploy:
    
   # Which target devices should receive the package
   target:
-    id:
+    ids:
     tags:
       - turtlebot
       - dev
