@@ -26,28 +26,31 @@ The API is documented using the OpenAPI specification and is available on [Swagg
 ## Example
 In this example. We submit a deployment order and validate the results using runtime logs.
 
-The Order is submitted to the Deployment Manager via the RESTful API of the service. The API supports both YAML and JSON representations during the submission. Currently, all API responses are in JSON but the support for YAML responses is foreseen with HTTP content type negotiations (i.e. using Accept header).
+The Order is submitted to the Deployment Manager via the RESTful API of the service. The API supports both YAML and JSON representations during the submission but all responses are in JSON.
  
-In the example below, a package is assembled locally in a directory named `package` and transferred to devices with tags `turtlebot` and `dev`. Once the transfer is complete, the package is installed. After the successful install, the applications are executed as subprocesses. The Deployment Agent collects up to 256 lines of logs and sends state information to the Manager. In this example, since the debug flag is set to true, both process logs and state information are sent to the Manager. If the debug flag was unset, the logs would only be sent on requests using the API. 
+In the example below, a package is available locally in a directory named `package` and transferred to devices with tags `turtlebot` and `dev`. Once the transfer is complete, the package is installed. After the successful install, the applications are executed as subprocesses. The Deployment Agent collects the logs locally and sends state information to the Manager. In this example, since the debug flag is set to true, both process logs and state information are sent to the Manager. If the debug flag was unset, the logs would only be sent on requests using the API. 
  
 ```yaml
-# Deployment stages
-stages:
-  # list of files and directories copied to targets
-  transfer:
-  - package/count_to_three.go
-  # commands run on target devices
-  install:
-  - go build count_to_three.go
-  # package execution on target devices
-  run:
-  - ./count_to_three
+source:
+  paths:
+    - package
 
-# Which target devices should receive the package
-target:
-  tags:
-  - turtlebot
-  - dev
+deploy:
+  # How to install the package(s)
+  install:
+    commands:
+      - go build count_to_three.go
+  # How to launch the application(s)
+  launch:
+    commands:
+      - ./count_to_three
+   
+  # Which target devices should receive the package
+  target:
+    id:
+    tags:
+      - turtlebot
+      - dev
 
 # Whether the device should send all standard output (true) or just status info
 debug: true
