@@ -5,6 +5,7 @@ Install/launch on targets.
 version: 0.5
 source:
   paths:
+    # - zip
     - package
 
 deploy:
@@ -35,6 +36,7 @@ version: 0.5
 
 source:
   paths:
+    # - zip
     - package
 
 # Deployment stages
