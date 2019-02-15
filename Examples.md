@@ -1,3 +1,4 @@
+Note: `run` will be renamed to `launch` in version 0.6
 ### Deploy
 Install/launch on targets.
 ```yaml
