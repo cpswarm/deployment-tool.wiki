@@ -1,6 +1,6 @@
 Workflow for setting up an Agent on a device and registering it to Manager for the first time.
 
-### Simple - Implemented #47
+### Simple
 1. Setup the Agent, providing: name, tags, Manager's public key
 2. Copy the Agent's public key to Manager
 3. Agent connects and authenticates with key pair<sup>1</sup>
