@@ -41,7 +41,7 @@ deploy:
     commands:
       - go build package/count_to_three.go
   # How to launch the application(s)
-  launch:
+  run:
     commands:
       - ./count_to_three
    
@@ -59,6 +59,8 @@ debug: true
 In response, the API provides the submitted order along with a system generated ID (in this case `60a8a36b-a62d-4b2c-9f9e-807ba04c8a38`) and information about matching targets.
 
 Following an Order submission, the Deployment Manager creates a package consisting all necessary information for performing the deployment on a target. This usually includes the compressed package data, installation steps, and execution commands.
+
+More examples are available [here](Examples).
  
 ## Target Registry
 The Deployment Manager maintains the list of Targets. The list is populated when Deployment Agents advertise their presence. The Deployment Manager provides a RESTful API for managing the Targets.
