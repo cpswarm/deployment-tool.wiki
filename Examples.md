@@ -4,8 +4,8 @@ Install/launch on targets.
 ```yaml
 version: 0.5
 source:
+  # zip: 
   paths:
-    # - zip
     - package
 
 deploy:
@@ -35,8 +35,8 @@ Build and then install/launch on targets.
 version: 0.5
 
 source:
+  # zip: 
   paths:
-    # - zip
     - package
 
 # Deployment stages
