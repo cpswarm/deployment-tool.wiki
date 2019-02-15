@@ -39,7 +39,7 @@ deploy:
   # How to install the package(s)
   install:
     commands:
-      - go build count_to_three.go
+      - go build package/count_to_three.go
   # How to launch the application(s)
   launch:
     commands:
@@ -56,7 +56,7 @@ deploy:
 debug: true
 ```
 
-In response, the API provides the submitted order along with a system generated ID (in this case `ddaae585-f841-4d8c-9e82-0cfe9cac664e`) and information about matching targets.
+In response, the API provides the submitted order along with a system generated ID (in this case `60a8a36b-a62d-4b2c-9f9e-807ba04c8a38`) and information about matching targets.
 
 Following an Order submission, the Deployment Manager creates a package consisting all necessary information for performing the deployment on a target. This usually includes the compressed package data, installation steps, and execution commands.
  
@@ -66,7 +66,7 @@ The Deployment Manager maintains the list of Targets. The list is populated when
 Below is the Target Registry index after deployment of the above task. The example registry consists of one target with three tags. Since the `dev` tag from the Order matches this target, the target has received the order and provided the status and output logs. 
 
 ```json
-{
+
   "my-laptop": {
     "tags": [
       "dev",
@@ -74,87 +74,117 @@ Below is the Target Registry index after deployment of the above task. The examp
       "test"
     ],
     "logs": {
-      "ddaae585-f841-4d8c-9e82-0cfe9cac664e": {
-        "transfer": {
-          "SYS": [
-            {
-              "output": "STAGE-START",
-              "time": 1544106477311587000
-            },
-            {
-              "output": "subscribed to task",
-              "time": 1544106477311675000
-            },
-            {
-              "output": "received task",
-              "time": 1544106478314774000
-            },
-            {
-              "output": "STAGE-END",
-              "time": 1544106478318157000
-            }
-          ]
+      "60a8a36b-a62d-4b2c-9f9e-807ba04c8a38": {
+        "stages": {
+          "install": {
+            "$agent": [
+              {
+                "output": "STAGE-START",
+                "time": 1550227949754
+              },
+              {
+                "output": "STAGE-END",
+                "time": 1550227950182
+              }
+            ],
+            "go build package/count_to_three.go": [
+              {
+                "output": "EXEC-START",
+                "time": 1550227949754
+              },
+              {
+                "output": "EXEC-END",
+                "time": 1550227950182
+              }
+            ]
+          },
+          "run": {
+            "$agent": [
+              {
+                "output": "STAGE-START",
+                "time": 1550227950185
+              },
+              {
+                "output": "STAGE-END",
+                "time": 1550227953205
+              }
+            ],
+            "./count_to_three": [
+              {
+                "output": "EXEC-START",
+                "time": 1550227950185
+              },
+              {
+                "output": "hello 1",
+                "time": 1550227950195
+              },
+              {
+                "output": "hello 2",
+                "time": 1550227951199
+              },
+              {
+                "output": "hello 3",
+                "time": 1550227952200
+              },
+              {
+                "output": "EXEC-END",
+                "time": 1550227953205
+              }
+            ]
+          },
+          "transfer": {
+            "$agent": [
+              {
+                "output": "STAGE-START",
+                "time": 1550227948749
+              },
+              {
+                "output": "received announcement",
+                "time": 1550227948749
+              },
+              {
+                "output": "subscribed to task",
+                "time": 1550227948749
+              },
+              {
+                "output": "received task and unsubscribed",
+                "time": 1550227949750
+              },
+              {
+                "output": "decompressed archive of 571 bytes",
+                "time": 1550227949754
+              },
+              {
+                "output": "STAGE-END",
+                "time": 1550227949754
+              }
+            ],
+            "$manager": [
+              {
+                "output": "STAGE-START",
+                "time": 1550227948746
+              },
+              {
+                "output": "compressed to 571 bytes",
+                "time": 1550227948748
+              },
+              {
+                "output": "sent announcement",
+                "time": 1550227948748
+              },
+              {
+                "output": "sent task",
+                "time": 1550227949749
+              },
+              {
+                "output": "STAGE-END",
+                "time": 1550227959750
+              }
+            ]
+          }
         },
-        "install": {
-          "SYS": [
-            {
-              "output": "STAGE-START",
-              "time": 1544106478318182000
-            },
-            {
-              "output": "STAGE-END",
-              "time": 1544106479781004000
-            }
-          ],
-          "go build count_to_three.go": [
-            {
-              "output": "EXEC-START",
-              "time": 1544106478318376000
-            },
-            {
-              "output": "EXEC-END",
-              "time": 1544106479780976000
-            }
-          ]
-        },
-        "run": {
-          "./count_to_three": [
-            {
-              "output": "EXEC-START",
-              "time": 1544106479783301000
-            },
-            {
-              "output": "hello 1",
-              "time": 1544106479794130000
-            },
-            {
-              "output": "hello 2",
-              "time": 1544106480795342000
-            },
-            {
-              "output": "hello 3",
-              "time": 1544106481796647000
-            },
-            {
-              "output": "EXEC-END",
-              "time": 1544106482797779000
-            }
-          ],
-          "SYS": [
-            {
-              "output": "STAGE-START",
-              "time": 1544106479783228000
-            },
-            {
-              "output": "STAGE-END",
-              "time": 1544106482797874000
-            }
-          ]
-        },
-        "updated": 1544106485902352000
+        "updated": 1550227959750
       }
-    },
-    "lastLogRequest": 1544096015201259000
   }
 }
 ```
