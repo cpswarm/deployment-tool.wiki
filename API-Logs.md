@@ -1,3 +1,6 @@
+### Search
+The search uses Elasticsearch's search body format: https://www.elastic.co/guide/en/elasticsearch/reference/current/search-request-body.html
+
 #### GET /logs/search
 Request:
 ```json
