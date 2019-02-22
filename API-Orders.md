@@ -70,34 +70,3 @@ deploy:
 # Whether the device should send all standard output (true) or just status info
 debug: true
 ```
-## Log
-### Search
-```json
-{
-    "query": {
-        "bool": {
-            "must": [
-                {
-                    "match": {
-                        "target": "my-laptop"
-                    }
-                }
-            ],
-            "filter": [
-                {
-                    "range": {
-                        "time": {
-                            "gte": "2019-01-01"
-                        }
-                    }
-                }
-            ]
-        }
-    },
-    "sort": {
-        "time": "asc"
-    },
-    "from": 0,
-    "size": 100
-}
-```
