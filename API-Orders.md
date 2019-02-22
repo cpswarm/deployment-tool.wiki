@@ -1,7 +1,8 @@
-## Order
+## Submit Order
 Note: `run` will be renamed to `launch` in version 0.6
-### Deploy
+### Deploy Only
 Install/launch on targets.
+#### POST /orders
 ```yaml
 version: 0.5
 source:
@@ -32,6 +33,7 @@ debug: true
 
 ### Build and Deploy
 Build and then install/launch on targets.
+#### POST /orders
 ```yaml
 version: 0.5
 
@@ -69,4 +71,101 @@ deploy:
 
 # Whether the device should send all standard output (true) or just status info
 debug: true
+```
+
+#### GET /orders
+```json
+{
+    "total": 1,
+    "items": [
+        {
+            "id": "0b796aac-30f7-47b5-ad13-0bfe8367be5c",
+            "debug": true,
+            "createdAt": 1550760204347,
+            "build": {
+                "commands": [
+                    "go build -v package/count_to_three.go"
+                ],
+                "artifacts": [
+                    "count_to_three"
+                ],
+                "host": "my-laptop"
+            },
+            "deploy": {
+                "install": {
+                    "commands": [
+                        "chmod +x count_to_three"
+                    ]
+                },
+                "run": {
+                    "commands": [
+                        "./count_to_three"
+                    ],
+                    "autoRestart": false
+                },
+                "target": {
+                    "ids": [
+                        "my-laptop"
+                    ],
+                    "tags": null
+                },
+                "match": {
+                    "ids": [
+                        "my-laptop"
+                    ],
+                    "tags": null,
+                    "list": [
+                        "my-laptop"
+                    ]
+                }
+            }
+        }
+    ]
+}
+```
+
+#### GET /orders/0b796aac-30f7-47b5-ad13-0bfe8367be5c
+```json
+{
+    "id": "0b796aac-30f7-47b5-ad13-0bfe8367be5c",
+    "debug": true,
+    "createdAt": 1550760204347,
+    "build": {
+        "commands": [
+            "go build -v package/count_to_three.go"
+        ],
+        "artifacts": [
+            "count_to_three"
+        ],
+        "host": "my-laptop"
+    },
+    "deploy": {
+        "install": {
+            "commands": [
+                "chmod +x count_to_three"
+            ]
+        },
+        "run": {
+            "commands": [
+                "./count_to_three"
+            ],
+            "autoRestart": false
+        },
+        "target": {
+            "ids": [
+                "my-laptop"
+            ],
+            "tags": null
+        },
+        "match": {
+            "ids": [
+                "my-laptop"
+            ],
+            "tags": null,
+            "list": [
+                "my-laptop"
+            ]
+        }
+    }
+}
 ```
