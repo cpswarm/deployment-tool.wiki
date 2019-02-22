@@ -19,6 +19,7 @@ deploy:
   run:
     commands:
       - ./count_to_three
+    autoRestart: true
    
   # Which target devices should receive the package
   target:
@@ -62,6 +63,7 @@ deploy:
   run:
     commands:
       - ./count_to_three
+    autoRestart: true
   # Which target devices should receive the package
   target:
     ids:
