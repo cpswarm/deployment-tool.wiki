@@ -2,6 +2,5 @@
 * [[Simple Use Case Scenario]]
 
 ## Examples
-* [[Example: Targets API]]
-* [[Example: Orders API]]
-* [[Example: Logs API]]
+* [[Example: Orders]]
+* [[Example: Custom Log Search]]
