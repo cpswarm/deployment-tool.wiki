@@ -1,164 +1,100 @@
-In this example. We submit a deployment order and validate the results using runtime logs.
+This page demonstrates the usage of Deployment Manager's API to perform a simple deployment on a target device. 
 
-The Order is submitted to the Deployment Manager via the RESTful API of the service. The API supports both YAML and JSON representations during the submission but all responses are in JSON.	
+#### 1. List Targets
+GET http://localhost:8080/targets
+```json
+{
+  "total": 1,
+  "items": [
+    {
+      "id": "my-laptop",
+      "tags": [
+        "dev",
+        "macOS",
+        "amd64"
+      ],
+      "updatedAt": 1551102080782
+    }
+  ],
+  "page": 1,
+  "perPage": 100
+}
+```
+The above response consists of one target only. This means that there is only one target registered to the manager. We can address this device by it's name `my-laptop` or by one of the tags `dev` `macOS` `amd64`.
 
-In the example below, a package is available locally in a directory named `package` and transferred to devices with tags `turtlebot` and `dev`. Once the transfer is complete, the package is installed. After the successful install, the applications are executed as subprocesses. The Deployment Agent collects the logs locally and sends state information to the Manager. In this example, since the debug flag is set to true, both process logs and state information are sent to the Manager. If the debug flag was unset, the logs would only be sent on requests using the API. 	
+#### 2. Make a deployment order
+We would like to deploy a Go file along with some configuration files, build it on the target itself, and then execute it.
 
- ```yaml	
-source:	
-  paths:	
-    - package	
- deploy:	
-  # How to install the package(s)	
-  install:	
-    commands:	
-      - go build package/count_to_three.go	
-  # How to launch the application(s)	
-  run:	
-    commands:	
-      - ./count_to_three	
-   	
-  # Which target devices should receive the package	
-  target:	
-    ids:	
-    tags:	
-      - turtlebot	
-      - dev	
- # Whether the device should send all standard output (true) or just status info	
-debug: true	
+The source files are:
+* ./package/count_to_three.go
+* ./package/config.json
+
+Since these files are available on the same server that the manager is running, we can simply provide the path to the files relative to the manager's execution directory. If the files were located elsewhere, we had to compress them in Zip format and pass them as a Base64 encoded string.
+
+The API supports both YAML and JSON formats. Here, we write and submit YAML:
+POST http://localhost:8080/orders
+```yaml	
+source:
+  paths: # we provide the path to the whole directory (for convenience)
+    - package
+  #zip: <base64-string>
+
+deploy:
+  install:
+    commands: # build the file
+      - go build package/count_to_three.go
+
+  run:
+    commands: # execute it
+      - ./count_to_three
+
+  target:
+    ids:
+    tags: # target the device using the dev tag
+      - dev
+
+# status info is sent all the time, but we need all the logs
+debug: true
 ```	
+The response is:
+```json
+{
+   "id":"d0b734f2-b388-4a49-883b-e5753b597888",
+   "debug":true,
+   "createdAt":1551104013971,
+   "build":null,
+   "deploy":{
+      "install":{
+         "commands":[
+            "go build package/count_to_three.go"
+         ]
+      },
+      "run":{
+         "commands":[
+            "./count_to_three"
+         ],
+         "autoRestart":false
+      },
+      "target":{
+         "ids":null,
+         "tags":[
+            "dev"
+         ]
+      },
+      "match":{
+         "ids":null,
+         "tags":[
+            "dev"
+         ],
+         "list":[
+            "my-laptop"
+         ]
+      }
+   }
+}
+```
+We get the order ID and see that the order has matched our target: `my-laptop`
+	
+Following the successful submission, the manager compresses the source files, sends the to the target, and executes the deployment commands.
 
- In response, the API provides the submitted order along with a system generated ID (in this case `60a8a36b-a62d-4b2c-9f9e-807ba04c8a38`) and information about matching targets.	
-
- Following an Order submission, the Deployment Manager creates a package consisting all necessary information for performing the deployment on a target. This usually includes the compressed package data, installation steps, and execution commands.	
-
- More examples are available [here](Examples).	
-
- ## Target Registry	
-The Deployment Manager maintains the list of Targets. The list is populated when Deployment Agents advertise their presence. The Deployment Manager provides a RESTful API for managing the Targets.	
-
- Below is the Target Registry index after deployment of the above task. The example registry consists of one target with three tags. Since the `dev` tag from the Order matches this target, the target has received the order and provided the status and output logs. 
-
-
- ```json	
-   "my-laptop": {	
-    "tags": [	
-      "dev",	
-      "macOS",	
-      "test"	
-    ],	
-    "logs": {	
-      "60a8a36b-a62d-4b2c-9f9e-807ba04c8a38": {	
-        "stages": {	
-          "install": {	
-            "$agent": [	
-              {	
-                "output": "STAGE-START",	
-                "time": 1550227949754	
-              },	
-              {	
-                "output": "STAGE-END",	
-                "time": 1550227950182	
-              }	
-            ],	
-            "go build package/count_to_three.go": [	
-              {	
-                "output": "EXEC-START",	
-                "time": 1550227949754	
-              },	
-              {	
-                "output": "EXEC-END",	
-                "time": 1550227950182	
-              }	
-            ]	
-          },	
-          "run": {	
-            "$agent": [	
-              {	
-                "output": "STAGE-START",	
-                "time": 1550227950185	
-              },	
-              {	
-                "output": "STAGE-END",	
-                "time": 1550227953205	
-              }	
-            ],	
-            "./count_to_three": [	
-              {	
-                "output": "EXEC-START",	
-                "time": 1550227950185	
-              },	
-              {	
-                "output": "hello 1",	
-                "time": 1550227950195	
-              },	
-              {	
-                "output": "hello 2",	
-                "time": 1550227951199	
-              },	
-              {	
-                "output": "hello 3",	
-                "time": 1550227952200	
-              },	
-              {	
-                "output": "EXEC-END",	
-                "time": 1550227953205	
-              }	
-            ]	
-          },	
-          "transfer": {	
-            "$agent": [	
-              {	
-                "output": "STAGE-START",	
-                "time": 1550227948749	
-              },	
-              {	
-                "output": "received announcement",	
-                "time": 1550227948749	
-              },	
-              {	
-                "output": "subscribed to task",	
-                "time": 1550227948749	
-              },	
-              {	
-                "output": "received task and unsubscribed",	
-                "time": 1550227949750	
-              },	
-              {	
-                "output": "decompressed archive of 571 bytes",	
-                "time": 1550227949754	
-              },	
-              {	
-                "output": "STAGE-END",	
-                "time": 1550227949754	
-              }	
-            ],	
-            "$manager": [	
-              {	
-                "output": "STAGE-START",	
-                "time": 1550227948746	
-              },	
-              {	
-                "output": "compressed to 571 bytes",	
-                "time": 1550227948748	
-              },	
-              {	
-                "output": "sent announcement",	
-                "time": 1550227948748	
-              },	
-              {	
-                "output": "sent task",	
-                "time": 1550227949749	
-              },	
-              {	
-                "output": "STAGE-END",	
-                "time": 1550227959750	
-              }	
-            ]	
-          }	
-        },	
-        "updated": 1550227959750	
-      }	
-  }	
-}	
-```	
+#### 3. See logs
