@@ -1,6 +1,6 @@
 Events are useful when a GUI client wants to receive updates as soon as they arrive to the manager. Events are send over websockets and are preferred over short polling.
 
-The websocket is exposed at `/events` endpoint.
+The websocket is exposed at `/events` endpoint. The client subscribes to all events, except when the list of events is passed in topics query parameter. E.g. `/events?topics=event1,event2,...`
 
 The following events are available:
 * `logs` (plural)
