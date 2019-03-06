@@ -7,6 +7,8 @@ The following events are available:
 * `targetAdded`
 * `targetUpdated`
 
+Logs event additionally supports `target` and `task`.
+
 Plural events use the following format:
 ```json
 {
