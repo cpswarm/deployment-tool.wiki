@@ -3,7 +3,7 @@ Events are useful when a GUI client wants to receive updates as soon as they arr
 The websocket is exposed at `/events` endpoint. The client subscribes to all events, except when the list of events is passed in topics query parameter. E.g. `/events?topics=event1,event2,...`
 
 The following events are available:
-* `logs` (plural) - additionally supporting `target` and `task` queries for filtering
+* `logs` (plural) - additionally supporting `target` and `task` queries
 * `targetAdded`
 * `targetUpdated`
 
