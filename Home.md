@@ -1,6 +1,4 @@
-# Deployment Tool Documentation
-
-**Note:** This wiki documents for the backend components of the system. For the Deployment GUI, visit this [wiki](https://github.com/cpswarm/deployment-tool-ui/wiki)
+**Note:** This wiki documents for the backend components of the system. For the Deployment GUI, visit [here](https://github.com/cpswarm/deployment-tool-ui/wiki).
 
 ![CPSwarm Deployment Tool - Conceptual Diagram](https://raw.githubusercontent.com/wiki/cpswarm/deployment-tool/figures/deployment-tool-concept.svg)
 
