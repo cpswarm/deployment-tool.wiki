@@ -1,13 +1,17 @@
-Workflow for setting up an Agent on a device and registering it to Manager for the first time.
+Workflow for setting up the Deployment Agent (client) on a device and registering it to Deployment Manager (server) for the first time.
 
-The device and server talk over two protocols: ZeroMQ and HTTP. ZeroMQ is for pub/sub communication (sending software updates, getting back status and logs) and HTTP is for management tasks over a RESTful API. A GUI will be built on top of the RESTful API.
+The device and server talk over two protocols: ZeroMQ and HTTP. ZeroMQ is for pub/sub communication (sending software updates, getting back status and logs) and HTTP is for management tasks over a RESTful API. The [Deployment GUI](https://github.com/cpswarm/deployment-tool-ui) makes extensive use of the RESTful API.
 
-1. A user authenticates<sup>1</sup> and asks for a token<sup>2</sup> from server over the RESTful API (TLS/CA-signed certificate).
-2. The user manually copies the token and server's CurveZMQ public key to device. The public key can also be fetched from the RESTful API.
-3. The user installs the Agent on device, which starts a background service.
-4. The Agent generates key pair and contacts the server's RESTful API, submitting the token (to authenticate) and it's public key for CurveZMQ.
-5. Server invalidates the token so it can no longer be used.
-6. The Agent contacts the server over ZeroMQ. They establish a secure channel using CurveZMQ<sup>3</sup>.
+1. The Deployment Manager generates a persistent [CurveZMQ](http://curvezmq.org/page:read-the-docs) key pair (S<sub>keypair</sub>).
+2. A user authenticates<sup>1</sup> and asks for a token<sup>2</sup> from server over the RESTful API (TLS/CA-signed certificate).
+3. The user manually copies the token to device.
+4. The user installs the Deployment Agent on device, which starts a background service.
+5. The Deployment Agent generates a persistent [CurveZMQ](http://curvezmq.org/page:read-the-docs) key pair (C<sub>keypair</sub>).
+6. The Deployment Agent submits the token, its CurveZMQ public key (C<sub>pub</sub>), and metadata for device registration to server's RESTful API.
+7. The Deployment Manager verifies the token and registration document, if valid:
+    1. Invalidates the token and registers the device
+    2. Responds with its CurveZMQ public key (S<sub>pub</sub>).
+8. The Deployment Agent contacts the server over ZeroMQ. They establish a secure channel using CurveZMQ<sup>3</sup>.
 
 <sup>1</sup> OpenID Connect authentication.   
 <sup>2</sup> Token is an ephemeral key, valid for a short time and single usage.  
