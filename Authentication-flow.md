@@ -2,6 +2,8 @@ Workflow for setting up the Deployment Agent (client) on a device and registerin
 
 The device and server talk over two protocols: ZeroMQ and HTTP. ZeroMQ is for pub/sub communication (sending software updates, getting back status and logs) and HTTP is for management tasks over a RESTful API. The [Deployment GUI](https://github.com/cpswarm/deployment-tool-ui) makes extensive use of the RESTful API.
 
+![CPSwarm Deployment Tool - Conceptual Diagram](https://raw.githubusercontent.com/wiki/cpswarm/deployment-tool/figures/device-registration-sequence-diagram.jpg)
+
 1. The Deployment Manager generates a persistent [CurveZMQ](http://curvezmq.org/page:read-the-docs) key pair (S<sub>keypair</sub>).
 2. A user authenticates<sup>1</sup> and asks for a token<sup>2</sup> from server over the RESTful API (TLS/CA-signed certificate).
 3. The user manually copies the token to device.
