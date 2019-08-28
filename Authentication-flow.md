@@ -7,9 +7,9 @@ The device and server talk over two protocols: ZeroMQ and HTTP. ZeroMQ is for pu
 3. The user manually copies the token to device.
 4. The user installs the Deployment Agent on device, which starts a background service.
 5. The Deployment Agent generates a persistent [CurveZMQ](http://curvezmq.org/page:read-the-docs) key pair (C<sub>keypair</sub>).
-6. The Deployment Agent submits the token, its CurveZMQ public key (C<sub>pub</sub>), and some metadata to server's RESTful API.
-7. If the token is valid and the server can accept the request:
-    1. It invalidates the token and registers the device.
+6. The Deployment Agent submits the token, its CurveZMQ public key (C<sub>pub</sub>), and metadata for device registration to server's RESTful API.
+7. The Deployment Manager verifies the token and registration document, if valid:
+    1. Invalidates the token and registers the device
     2. Responds with its CurveZMQ public key (S<sub>pub</sub>).
 8. The Deployment Agent contacts the server over ZeroMQ. They establish a secure channel using CurveZMQ<sup>3</sup>.
 
