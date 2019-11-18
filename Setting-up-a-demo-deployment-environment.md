@@ -3,11 +3,12 @@ This page is a guide to quickly setup the Deployment Tool with Docker containers
 Pre-requisites:
 * Docker
 * Docker Compose
+* Available ports: 8080, 8090, 5556, 5557 (can be changed)
 
 The Deployment Tool consists of server and client components. 
 
 ## Setting up the server
-Download the following Docker Compose script:
+In a directory called `manager`, download the following Docker Compose script:
 ```bash
 wget https://raw.githubusercontent.com/cpswarm/deployment-tool/master/manager/docker-compose.yml
 ```
@@ -36,7 +37,7 @@ First, open the UI, login and get three tokens:
 ![Sign In](https://raw.githubusercontent.com/wiki/cpswarm/deployment-tool/figures/tutorial-signin.jpg)
 ![Get tokens](https://raw.githubusercontent.com/wiki/cpswarm/deployment-tool/figures/tutorial-tokens.jpg)
 
-In a separate directory, download the Docker Compose script for dummy devices:
+In a directory called `agents`, download the Docker Compose script for dummy devices:
 ```bash
 wget https://raw.githubusercontent.com/cpswarm/deployment-tool/master/agent/docker-compose.yml
 ```
