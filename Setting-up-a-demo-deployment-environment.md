@@ -29,3 +29,14 @@ docker-compose up -d
 Check and make sure that all the containers are running (`docker-compose ps').
 
 You should now be able to access the server at [http://localhost:8080](http://localhost:8080) and the UI at [http://localhost:8090](http://localhost:8090).
+
+## Setup dummy devices
+First, open the UI, login and get 3 tokens:
+
+img
+img
+
+Download the Docker Compose script:
+```bash
+wget https://raw.githubusercontent.com/cpswarm/deployment-tool/master/agent/docker-compose.yml
+```
