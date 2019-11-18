@@ -40,9 +40,13 @@ In a separate directory, download the Docker Compose script for dummy devices:
 ```bash
 wget https://raw.githubusercontent.com/cpswarm/deployment-tool/master/agent/docker-compose.yml
 ```
-Modify docker-compose.yml and set the value of `AUTH_TOKEN` with the three tokens that you retrieved using the UI.
+Modify docker-compose.yml and set the value of `AUTH_TOKEN` for each container to one of the three tokens that you retrieved using the UI.
 
 Run the Docker Compose script:
 ```bash
 docker-compose up -d
 ```
+Check and make sure that all the containers are running (`docker-compose ps').
+
+You should now be able to see the discovered devices on the UI:
+![Discovered devices](https://raw.githubusercontent.com/wiki/cpswarm/deployment-tool/figures/tutorial-discovered.jpg)
