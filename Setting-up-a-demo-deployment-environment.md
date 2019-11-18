@@ -27,7 +27,7 @@ Run the Docker Compose script. Execute this from the same directory as you execu
 ```bash
 docker-compose up -d
 ```
-Check and make sure that all the containers are running (`docker-compose ps').
+Check and make sure that all the containers are running (`docker-compose ps`).
 
 You should now be able to access the server at [http://localhost:8080](http://localhost:8080) and the UI at [http://localhost:8090](http://localhost:8090).
 
@@ -47,7 +47,7 @@ Run the Docker Compose script:
 ```bash
 docker-compose up -d
 ```
-Check and make sure that all the containers are running (`docker-compose ps').
+Check and make sure that all the containers are running (`docker-compose ps`).
 
 You should now be able to see the discovered devices on the UI:
 ![Discovered devices](https://raw.githubusercontent.com/wiki/cpswarm/deployment-tool/figures/tutorial-discovered.jpg)
