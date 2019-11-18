@@ -30,13 +30,19 @@ Check and make sure that all the containers are running (`docker-compose ps').
 
 You should now be able to access the server at [http://localhost:8080](http://localhost:8080) and the UI at [http://localhost:8090](http://localhost:8090).
 
-## Setup dummy devices
-First, open the UI, login and get 3 tokens:
+## Setting up dummy devices
+First, open the UI, login and get three tokens:
 
-img
-img
+![Sign In](https://raw.githubusercontent.com/wiki/cpswarm/deployment-tool/figures/tutorial-signin.jpg)
+![Get tokens](https://raw.githubusercontent.com/wiki/cpswarm/deployment-tool/figures/tutorial-tokens.jpg)
 
-Download the Docker Compose script:
+In a separate directory, download the Docker Compose script for dummy devices:
 ```bash
 wget https://raw.githubusercontent.com/cpswarm/deployment-tool/master/agent/docker-compose.yml
+```
+Modify docker-compose.yml and set the value of `AUTH_TOKEN` with the three tokens that you retrieved using the UI.
+
+Run the Docker Compose script:
+```bash
+docker-compose up -d
 ```
