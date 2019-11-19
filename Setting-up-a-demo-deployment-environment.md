@@ -29,6 +29,11 @@ docker-compose up -d
 ```
 Check and make sure that all the containers are running (`docker-compose ps`).
 
+Tip: Elasticsearch may fail to start for lack of permissions. In that case, change the volume ownership:
+```bash
+sudo chown -R 1000:1000 volumes/elasticsearch
+```
+
 You should now be able to access the server at [http://localhost:8080](http://localhost:8080) and the UI at [http://localhost:8090](http://localhost:8090).
 
 ## Setting up dummy devices
