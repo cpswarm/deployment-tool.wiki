@@ -12,4 +12,4 @@ Start the container in attached mode (foreground)
 ```
 exec docker start -a container_name
 ```
-The `exec` command is to replace the shell process by the container process so that the stop signal is propagated to it. Without that, the shell (used internally) will create a subprocess and won't forward the signal to it as expected.
+The `exec` command is to replace the shell process by the container process so that the interrupt signal is propagated to it when trying to stop the container. Without that, the shell (used internally) will create a subprocess and won't forward the signal to it as expected.
