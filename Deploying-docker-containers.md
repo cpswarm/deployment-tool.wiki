@@ -4,7 +4,7 @@ The best way to run docker container using the Deployment Tool is as follows:
 Make sure the container name is not taken, then create the container with appropriate configuration such as a name. Example:
 
 ```
-docker rm container_name; docker create --name container_name image_name
+docker rm -f container_name; docker create --name container_name image_name
 ```
 
 ### Run
