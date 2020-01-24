@@ -1,7 +1,7 @@
 This page is a guide to quickly setup dummy devices (as Docker containers) to demo the Deployment Tool. 
 
 Pre-requisites:
-* Deployment Manager - [setup here](https://github.com/cpswarm/deployment-tool/wiki/Setup-Deployment-Manager)
+* Deployment Manager - [setup here](https://github.com/cpswarm/deployment-tool/wiki/Setting-up-the-Deployment-Manager)
 * Docker
 * Docker Compose
 
